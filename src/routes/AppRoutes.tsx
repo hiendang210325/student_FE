@@ -1,11 +1,12 @@
 import React, { Suspense, lazy } from 'react';
-import { Routes, Route, Navigate } from 'react-router-dom';
+import { Routes, Route, Navigate, useLocation } from 'react-router-dom';
 import { Loader2 } from 'lucide-react';
 import { ROUTES } from './paths';
 import { MainLayout } from '@/layouts/MainLayout/MainLayout';
 import { AuthLayout } from '@/layouts/AuthLayout/AuthLayout';
 import { ProtectedRoute } from './ProtectedRoute';
 import { GuestRoute } from './GuestRoute';
+import { useAuthStore } from '@/store/useAuthStore';
 
 // Tải ngay trang Đăng nhập & Tổng quan để phản hồi tức thì ở lần mở đầu tiên
 import { LoginPage } from '@/features/auth/pages/LoginPage';
@@ -77,6 +78,22 @@ const AdminProfilePage = lazy(() =>
     default: m.AdminProfilePage,
   }))
 );
+const StudentProfilePage = lazy(() =>
+  import('@/features/profile/pages/StudentProfilePage').then((m) => ({
+    default: m.StudentProfilePage,
+  }))
+);
+
+const RoleBasedProfilePage: React.FC = () => {
+  const location = useLocation();
+  const user = useAuthStore((s) => s.user);
+  const activeRole = useAuthStore((s) => s.activeRole);
+  const isStudentView =
+    user?.role === 'user' ||
+    activeRole === 'student' ||
+    location.search.includes('role=student');
+  return isStudentView ? <StudentProfilePage /> : <AdminProfilePage />;
+};
 
 const PageLoader = () => (
   <div className="relative w-full min-h-[45vh] flex flex-col items-center justify-center gap-3 text-[#6B5560]">
@@ -120,6 +137,7 @@ export const AppRoutes: React.FC = () => {
           <Route path={ROUTES.LEAVE_REQUESTS} element={<LeaveRequestsPage />} />
           <Route path={ROUTES.TUITION} element={<TuitionPage />} />
           <Route path={ROUTES.NOTIFICATIONS} element={<NotificationsPage />} />
+          <Route path={ROUTES.PROFILE} element={<RoleBasedProfilePage />} />
 
           {/* Các trang quản trị chỉ dành riêng cho Giáo viên (Admin) */}
           <Route
@@ -171,20 +189,8 @@ export const AppRoutes: React.FC = () => {
             }
           />
           <Route
-            path={ROUTES.PROFILE}
-            element={
-              <ProtectedRoute allowedRoles={['admin']}>
-                <AdminProfilePage />
-              </ProtectedRoute>
-            }
-          />
-          <Route
             path="/reports"
-            element={
-              <ProtectedRoute allowedRoles={['admin']}>
-                <Navigate to={ROUTES.PROFILE} replace />
-              </ProtectedRoute>
-            }
+            element={<Navigate to={ROUTES.PROFILE} replace />}
           />
         </Route>
 

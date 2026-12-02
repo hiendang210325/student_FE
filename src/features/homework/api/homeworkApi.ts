@@ -1,5 +1,6 @@
 import { apiClient } from '@/services/api/apiClient';
 import { ENV } from '@/config/env';
+import { uploadFilesDirect } from '@/services/cloudUpload';
 import { ApiResponse } from '@/types/common.types';
 import {
   AdminHomeworkListResponse,
@@ -14,6 +15,16 @@ export const SERVER_ORIGIN = ENV.API_BASE_URL.replace(/\/api\/?$/, '');
 export const getFileViewUrl = (relativeUrl: string): string => {
   if (!relativeUrl) return '';
   if (relativeUrl.startsWith('http://') || relativeUrl.startsWith('https://')) {
+    // Với tệp PDF lưu dạng raw trên Cloudinary, đi qua endpoint stream để hiển thị inline mượt trong <iframe>
+    if (
+      relativeUrl.startsWith('https://res.cloudinary.com/') &&
+      relativeUrl.includes('/raw/upload/') &&
+      relativeUrl.toLowerCase().endsWith('.pdf')
+    ) {
+      return `${ENV.API_BASE_URL}/homeworks/cloud-file?url=${encodeURIComponent(
+        relativeUrl
+      )}`;
+    }
     return relativeUrl;
   }
   const normalized = relativeUrl.startsWith('/') ? relativeUrl : `/${relativeUrl}`;
@@ -21,6 +32,20 @@ export const getFileViewUrl = (relativeUrl: string): string => {
 };
 
 export const getFileDownloadUrl = (relativeUrl: string, originalName?: string): string => {
+  if (!relativeUrl) return '';
+
+  // Với tệp lưu trên Cloudinary, tải qua endpoint stream để trình duyệt lưu đúng tên gốc tiếng Việt
+  if (relativeUrl.startsWith('https://res.cloudinary.com/')) {
+    const params = new URLSearchParams({
+      url: relativeUrl,
+      download: '1',
+    });
+    if (originalName) {
+      params.set('name', originalName);
+    }
+    return `${ENV.API_BASE_URL}/homeworks/cloud-file?${params.toString()}`;
+  }
+
   const base = getFileViewUrl(relativeUrl);
   if (!base) return '';
   const params = new URLSearchParams({ download: '1' });
@@ -59,8 +84,13 @@ export const homeworkApi = {
     formData.append('dueDate', payload.dueDate);
     formData.append('dueTime', payload.dueTime);
     formData.append('instructions', payload.instructions);
-    for (const file of payload.files) {
-      formData.append('files', file);
+    const uploaded = await uploadFilesDirect(payload.files, 'homework-attachment');
+    if (uploaded) {
+      formData.append('cloudFiles', JSON.stringify(uploaded));
+    } else {
+      for (const file of payload.files) {
+        formData.append('files', file);
+      }
     }
     return apiClient.post('/homeworks', formData);
   },
@@ -87,8 +117,13 @@ export const homeworkApi = {
     formData.append('dueTime', payload.dueTime);
     formData.append('instructions', payload.instructions);
     formData.append('keptAttachmentIds', JSON.stringify(payload.keptAttachmentIds));
-    for (const file of payload.newFiles) {
-      formData.append('files', file);
+    const uploaded = await uploadFilesDirect(payload.newFiles, 'homework-attachment');
+    if (uploaded) {
+      formData.append('cloudFiles', JSON.stringify(uploaded));
+    } else {
+      for (const file of payload.newFiles) {
+        formData.append('files', file);
+      }
     }
     return apiClient.put(`/homeworks/${encodeURIComponent(id)}`, formData);
   },

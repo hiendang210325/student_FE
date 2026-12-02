@@ -19,6 +19,7 @@ export interface UserSession {
   ipAddress?: string;
   expiresAt: string;
   isCurrent?: boolean;
+  isCurrentSession?: boolean;
   lastUsedAt?: string;
   createdAt?: string;
 }

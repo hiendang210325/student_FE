@@ -347,8 +347,8 @@ export const Sidebar: React.FC = () => {
               </div>
             </div>
 
-            {/* Thông báo */}
-            <div className="pt-1">
+            {/* Thông báo & Thông tin cá nhân */}
+            <div className="pt-1 space-y-1">
               <NavLink
                 to={ROUTES.NOTIFICATIONS}
                 onClick={() => setIsMobileOpen(false)}
@@ -378,6 +378,32 @@ export const Sidebar: React.FC = () => {
                         {studentUnreadNotifCount}
                       </span>
                     )}
+                  </>
+                )}
+              </NavLink>
+
+              <NavLink
+                to={ROUTES.PROFILE}
+                onClick={() => setIsMobileOpen(false)}
+                className={({ isActive }) =>
+                  cn(
+                    'h-[44px] px-3.5 rounded-[10px] flex items-center gap-3 text-[14px] transition-all',
+                    isActive
+                      ? 'bg-white shadow-sm text-[#A61E4D] font-bold'
+                      : 'text-brand-text hover:bg-white/40 font-semibold'
+                  )
+                }
+              >
+                {({ isActive }) => (
+                  <>
+                    <UserCog
+                      className={cn(
+                        'w-5 h-5 flex-shrink-0',
+                        isActive ? 'text-[#A61E4D]' : 'text-brand-subtext'
+                      )}
+                      strokeWidth={1.75}
+                    />
+                    <span>Thông tin cá nhân</span>
                   </>
                 )}
               </NavLink>
@@ -685,31 +711,35 @@ export const Sidebar: React.FC = () => {
       {/* Khu vực chân trang: Thẻ thông tin người dùng đăng nhập cố định ở đáy */}
       <div className="pt-2 border-t border-brand-border/80">
         {isStudentView ? (
-          <div className="bg-white/95 border border-brand-border/80 shadow-sm rounded-[12px] p-2.5 flex items-center justify-between">
-            <div className="flex items-center gap-2.5 min-w-0">
-              <div
-                className="w-9 h-9 rounded-[10px] bg-[#DCEBFA] text-[#1F4E79] flex items-center justify-center font-bold text-[12px] flex-shrink-0 select-none"
-              >
-                {user?.fullName?.charAt(0).toUpperCase() || (isNotificationsPage ? 'GH' : 'MA')}
+          <div className="bg-white/95 border border-brand-border/80 shadow-sm rounded-[12px] p-2.5 flex items-center justify-between transition-all hover:border-[#8EC5FC]">
+            <div
+              onClick={() => {
+                setIsMobileOpen(false);
+                navigate(ROUTES.PROFILE);
+              }}
+              className="flex items-center gap-2.5 min-w-0 cursor-pointer"
+              title="Xem và cập nhật thông tin cá nhân của em"
+            >
+              <div className="w-9 h-9 rounded-[10px] bg-[#DCEBFA] text-[#1F4E79] flex items-center justify-center font-bold text-[12px] flex-shrink-0 select-none">
+                {user?.fullName?.charAt(0).toUpperCase() || 'HS'}
               </div>
               <div className="flex flex-col min-w-0">
-                <span
-                  className="text-[13px] font-bold text-[#3B2A35] leading-tight truncate"
-                >
-                  {user?.fullName || (isNotificationsPage ? 'Đỗ Gia Hân' : 'Nguyễn Minh Anh')} · Học sinh
+                <span className="text-[13px] font-bold text-[#3B2A35] leading-tight truncate">
+                  {user?.fullName || 'Học sinh'}
                 </span>
-                <span className="text-[11px] font-medium text-brand-subtext leading-none mt-0.5">
-                  {user?.studentCode ? `Mã HS: ${user.studentCode}` : 'Lớp 12A1'}
+                <span className="text-[11px] font-medium text-brand-subtext leading-none mt-0.5 truncate">
+                  {user?.studentCode ? `Mã HS: ${user.studentCode}` : 'Xem hồ sơ cá nhân'}
                 </span>
-                <button
-                  type="button"
-                  onClick={handleLogout}
-                  className="text-[12px] font-bold text-[#A61E4D] hover:underline text-left mt-1 cursor-pointer"
-                >
-                  Đăng xuất
-                </button>
               </div>
             </div>
+            <button
+              type="button"
+              onClick={handleLogout}
+              title="Đăng xuất"
+              className="w-8 h-8 rounded-[10px] flex items-center justify-center text-brand-subtext hover:text-[#A61E4D] hover:bg-[#FFE4EE] transition-all flex-shrink-0 cursor-pointer"
+            >
+              <LogOut className="w-4 h-4" strokeWidth={2} />
+            </button>
           </div>
         ) : (
           <div className="bg-white/90 border border-brand-border/80 shadow-sm rounded-[12px] p-2.5 flex items-center justify-between transition-all hover:border-brand-pinkAccent/60">
@@ -787,6 +817,11 @@ export const Sidebar: React.FC = () => {
           label: 'Thông báo',
           icon: Bell,
           badge: studentUnreadNotifCount > 0 ? studentUnreadNotifCount : undefined,
+        },
+        {
+          to: ROUTES.PROFILE,
+          label: 'Thông tin cá nhân',
+          icon: UserCog,
         },
       ]
     : [
@@ -888,16 +923,26 @@ export const Sidebar: React.FC = () => {
         <div className="flex flex-col items-center gap-2 pt-2 border-t border-brand-border/80 w-full">
           <Tooltip>
             <TooltipTrigger asChild>
-              <div
+              <button
+                type="button"
+                onClick={() => navigate(ROUTES.PROFILE)}
                 className={cn(
-                  'w-11 h-11 rounded-[10px] flex items-center justify-center font-bold text-[13px] shadow-sm select-none',
+                  'w-11 h-11 rounded-[10px] flex items-center justify-center font-bold text-[13px] shadow-sm select-none overflow-hidden cursor-pointer',
                   isStudentView
                     ? 'bg-[#DCEBFA] text-[#1F4E79]'
                     : 'bg-[#FFE4EE] border border-brand-pinkAccent/60 text-brand-pinkText'
                 )}
               >
-                {user?.fullName?.charAt(0).toUpperCase() || (isStudentView ? (isNotificationsPage ? 'GH' : 'MA') : 'V')}
-              </div>
+                {!isStudentView && user?.avatarUrl ? (
+                  <img
+                    src={getFileViewUrl(user.avatarUrl)}
+                    alt={user?.fullName || 'Avatar'}
+                    className="w-full h-full object-cover"
+                  />
+                ) : (
+                  user?.fullName?.charAt(0).toUpperCase() || (isStudentView ? 'HS' : 'V')
+                )}
+              </button>
             </TooltipTrigger>
             <TooltipContent side="right">
               <span>

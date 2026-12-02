@@ -97,10 +97,13 @@ export const authApi = {
    */
   updateProfile: async (payload: {
     fullName: string;
-    username: string;
+    username?: string;
     email: string;
     phoneNumber: string;
-    title: string;
+    parentPhone?: string;
+    gender?: 'Nam' | 'Nữ';
+    dateOfBirth?: string;
+    title?: string;
     bio: string;
     address: string;
     avatarFile?: File | null;
@@ -108,10 +111,23 @@ export const authApi = {
   }): Promise<ApiResponse<User>> => {
     const formData = new FormData();
     formData.append('fullName', payload.fullName);
-    formData.append('username', payload.username);
+    if (payload.username !== undefined) {
+      formData.append('username', payload.username);
+    }
     formData.append('email', payload.email);
     formData.append('phoneNumber', payload.phoneNumber);
-    formData.append('title', payload.title);
+    if (payload.parentPhone !== undefined) {
+      formData.append('parentPhone', payload.parentPhone);
+    }
+    if (payload.gender !== undefined) {
+      formData.append('gender', payload.gender);
+    }
+    if (payload.dateOfBirth !== undefined) {
+      formData.append('dateOfBirth', payload.dateOfBirth);
+    }
+    if (payload.title !== undefined) {
+      formData.append('title', payload.title);
+    }
     formData.append('bio', payload.bio);
     formData.append('address', payload.address);
     if (payload.removeAvatar) {
