@@ -5,35 +5,29 @@ FROM node:22-alpine AS builder
 
 WORKDIR /app
 
-# Sao chép tệp cấu hình package để tận dụng bộ nhớ đệm
 COPY package*.json ./
 
-# Cài đặt toàn bộ dependencies
 RUN npm ci
 
-# Sao chép toàn bộ mã nguồn Frontend
 COPY . .
 
-# Thiết lập biến môi trường API URL mặc định
-ENV VITE_API_BASE_URL=http://localhost:5000/api
+# Cho phép truyền địa chỉ API khi build image (mặc định dùng đường dẫn tương đối /api qua Nginx proxy hoặc localhost)
+ARG VITE_API_BASE_URL=/api
+ENV VITE_API_BASE_URL=${VITE_API_BASE_URL}
 
-# Biên dịch ứng dụng React sang thư mục dist
 RUN npm run build
 
 # ==============================================================================
-# Giai đoạn 2: Máy chủ Nginx phục vụ tệp tĩnh (Production Server)
+# Giai đoạn 2: Máy chủ Nginx phục vụ SPA & Reverse Proxy (Production Runner)
 # ==============================================================================
-FROM nginx:alpine
+FROM nginx:alpine AS runner
 
-# Sao chép bản build từ giai đoạn builder vào thư mục mặc định của Nginx
 COPY --from=builder /app/dist /usr/share/nginx/html
-
-# Sao chép tệp cấu hình tùy chỉnh của Nginx (hỗ trợ SPA routing & proxy)
 COPY nginx.conf /etc/nginx/conf.d/default.conf
 
-# Mở cổng 80 cho dịch vụ Web
 EXPOSE 80
 
-# Khởi chạy Nginx ở chế độ tiền cảnh (foreground)
-CMD ["nginx", "-g", "daemon off;"]
+HEALTHCHECK --interval=30s --timeout=5s --start-period=10s --retries=3 \
+  CMD wget -q --spider http://127.0.0.1:80/ || exit 1
 
+CMD ["nginx", "-g", "daemon off;"]
