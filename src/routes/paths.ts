@@ -12,6 +12,7 @@ export const ROUTES = {
   CLASS_DETAIL: '/classes/:id',
   SCHEDULE: '/schedule',
   HOMEWORK: '/homework',
+  MY_ATTENDANCE: '/my-attendance',
   LEAVE_REQUESTS: '/leave-requests',
   TUITION: '/tuition',
   TUITION_CLASS_DETAIL: '/tuition/:id',

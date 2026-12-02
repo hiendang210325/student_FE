@@ -8,6 +8,7 @@ import {
   CreateStudentPayload,
   UpdateStudentPayload,
 } from '../types/student.types';
+import { MyAttendanceResponseData } from '@/features/classes/types/class.types';
 
 export const studentApi = {
   /**
@@ -69,6 +70,22 @@ export const studentApi = {
    */
   permanentDeleteStudent: async (idOrCode: string): Promise<ApiResponse<null>> => {
     return apiClient.delete(`/students/${encodeURIComponent(idOrCode)}/permanent`);
+  },
+
+  /**
+   * Lấy toàn bộ lịch sử các ngày đi học / điểm danh của một học sinh (theo tháng hoặc toàn khóa)
+   */
+  getStudentAttendance: async (
+    idOrCode: string,
+    params?: {
+      month?: string;
+      className?: string;
+    }
+  ): Promise<ApiResponse<MyAttendanceResponseData>> => {
+    return apiClient.get(
+      `/students/${encodeURIComponent(idOrCode)}/attendance`,
+      { params }
+    );
   },
 };
 

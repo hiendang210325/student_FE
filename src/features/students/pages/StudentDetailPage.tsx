@@ -20,6 +20,7 @@ import {
   AlertCircle,
   CheckCircle2,
   X,
+  UserCheck,
 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
@@ -36,6 +37,7 @@ import {
 import { studentApi } from '../api/studentApi';
 import { Student, StudentGender, StudentStatus } from '../types/student.types';
 import { ApiError } from '@/services/api/apiError';
+import { StudentAttendanceHistoryPanel } from '@/features/attendance/components/StudentAttendanceHistoryPanel';
 
 export const StudentDetailPage: React.FC = () => {
   const { id } = useParams<{ id: string }>();
@@ -472,6 +474,28 @@ export const StudentDetailPage: React.FC = () => {
             </div>
           </div>
         </div>
+      </div>
+
+      {/* Lịch sử tất cả các ngày đi học / điểm danh của học sinh */}
+      <div className="rounded-[16px] border border-[#F3D9E3] bg-white p-6 shadow-card space-y-4">
+        <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[#F3D9E3] pb-3">
+          <h3 className="font-serif-title text-lg font-bold text-brand-text flex items-center gap-2">
+            <UserCheck className="w-5 h-5 text-[#A61E4D]" />
+            <span>Lịch sử các ngày đi học &amp; Điểm danh</span>
+          </h3>
+          <span className="text-xs font-semibold text-brand-subtext">
+            Xem toàn bộ ngày Có mặt, Nghỉ phép, Vắng mặt và chỉnh sửa trực tiếp
+          </span>
+        </div>
+
+        <StudentAttendanceHistoryPanel
+          studentIdOrCode={student.id}
+          studentName={student.fullName}
+          initialMonth="all"
+          initialClassName="all"
+          defaultStatusFilter="ALL"
+          canEditAttendance={!student.isDeleted}
+        />
       </div>
 
       {/* Modal Chỉnh sửa học sinh ngay tại trang chi tiết */}

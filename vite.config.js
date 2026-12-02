@@ -13,4 +13,16 @@ export default defineConfig({
         port: 3000,
         open: true,
     },
+    build: {
+        target: 'es2020',
+        rollupOptions: {
+            output: {
+                manualChunks: {
+                    'vendor-react': ['react', 'react-dom', 'react-router-dom', 'zustand'],
+                    'vendor-ui': ['lucide-react'],
+                    'vendor-http': ['axios'],
+                },
+            },
+        },
+    },
 });

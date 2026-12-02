@@ -18,10 +18,12 @@ import {
   MapPin,
   Clock,
   Users,
+  History,
 } from 'lucide-react';
 import { ROUTES } from '@/routes/paths';
 import { AddStudentModal } from '../components/AddStudentModal';
 import { ClassFormModal } from '../components/ClassFormModal';
+import { StudentAttendanceHistoryModal } from '@/features/attendance/components/StudentAttendanceHistoryPanel';
 import { classApi } from '../api/classApi';
 import {
   ClassDetailData,
@@ -50,9 +52,10 @@ export const ClassDetailPage: React.FC = () => {
   // Tìm kiếm học sinh trong lớp
   const [searchQuery, setSearchQuery] = useState<string>('');
 
-  // Modal thêm học sinh & sửa lớp
+  // Modal thêm học sinh, sửa lớp & xem lịch sử đi học của 1 học sinh
   const [isAddModalOpen, setIsAddModalOpen] = useState<boolean>(false);
   const [isEditModalOpen, setIsEditModalOpen] = useState<boolean>(false);
+  const [historyStudent, setHistoryStudent] = useState<Student | null>(null);
 
   // Trạng thái điểm danh theo ngày (lưu DB, hỗ trợ nhận ?date=YYYY-MM-DD từ trang Lịch học)
   const now = new Date();
@@ -555,6 +558,22 @@ export const ClassDetailPage: React.FC = () => {
                           <TooltipTrigger asChild>
                             <button
                               type="button"
+                              onClick={() => setHistoryStudent(student)}
+                              className="w-9 h-9 rounded-[10px] flex items-center justify-center text-[#1F4E79] hover:bg-[#DCEBFA] transition-colors cursor-pointer"
+                              aria-label={`Xem lịch sử đi học của ${student.fullName}`}
+                            >
+                              <History className="w-[18px] h-[18px]" strokeWidth={1.75} />
+                            </button>
+                          </TooltipTrigger>
+                          <TooltipContent side="top">
+                            <span>Xem tất cả ngày đi học</span>
+                          </TooltipContent>
+                        </Tooltip>
+
+                        <Tooltip>
+                          <TooltipTrigger asChild>
+                            <button
+                              type="button"
                               disabled={isSavingAttendance}
                               onClick={() => handleToggleAttendance(student)}
                               className={`w-9 h-9 rounded-[10px] flex items-center justify-center transition-all cursor-pointer ${
@@ -655,6 +674,14 @@ export const ClassDetailPage: React.FC = () => {
                         <div className="flex items-center gap-2">
                           <button
                             type="button"
+                            onClick={() => setHistoryStudent(student)}
+                            className="w-11 h-11 rounded-[10px] flex items-center justify-center text-[#1F4E79] bg-[#FFF6F9] hover:bg-[#DCEBFA] transition-colors cursor-pointer"
+                            aria-label={`Xem ngày đi học của ${student.fullName}`}
+                          >
+                            <History className="w-5 h-5" strokeWidth={1.75} />
+                          </button>
+                          <button
+                            type="button"
                             onClick={() => handleToggleAttendance(student)}
                             className={`w-11 h-11 rounded-[10px] flex items-center justify-center transition-all cursor-pointer ${
                               isAttended
@@ -709,6 +736,19 @@ export const ClassDetailPage: React.FC = () => {
             onClose={() => setIsEditModalOpen(false)}
             onSubmit={handleUpdateClass}
             initialData={classDetail}
+          />
+
+          {/* Modal Xem tất cả các ngày đi học của 1 học sinh */}
+          <StudentAttendanceHistoryModal
+            open={Boolean(historyStudent)}
+            onClose={() => setHistoryStudent(null)}
+            studentIdOrCode={historyStudent?.id || null}
+            studentName={historyStudent?.fullName}
+            studentCode={historyStudent?.studentCode}
+            initialMonth="all"
+            initialClassName={classDetail.name}
+            defaultStatusFilter="ALL"
+            onAttendanceChanged={() => fetchAttendance()}
           />
         </div>
       </div>

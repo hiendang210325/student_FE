@@ -15,6 +15,7 @@ import {
   AlertCircle,
   Loader2,
   Users,
+  History,
 } from 'lucide-react';
 import { ROUTES } from '@/routes/paths';
 import {
@@ -24,6 +25,7 @@ import {
   TooltipTrigger,
 } from '@/components/ui/tooltip';
 import { TuitionPaymentModal } from '../components/TuitionPaymentModal';
+import { StudentAttendanceHistoryModal } from '@/features/attendance/components/StudentAttendanceHistoryPanel';
 import { tuitionApi } from '../api/tuitionApi';
 import {
   TuitionClassDetailResponse,
@@ -87,6 +89,8 @@ export const TuitionClassDetailPage: React.FC = () => {
     'ALL' | 'UNPAID' | 'PAID' | 'UNSET'
   >('ALL');
   const [selectedStudentId, setSelectedStudentId] = useState<string | null>(null);
+  const [attendanceHistoryRow, setAttendanceHistoryRow] =
+    useState<TuitionClassStudentRow | null>(null);
   const [togglingRecordId, setTogglingRecordId] = useState<string | null>(null);
 
   // Hộp thoại Áp mức học phí chung cho cả lớp
@@ -652,14 +656,24 @@ export const TuitionClassDetailPage: React.FC = () => {
                         </div>
 
                         <div className="text-[12px] font-semibold text-[#3B2A35]">
-                          <span>
-                            {st.attendedCount}/{totalClassSessionsInMonth} buổi
-                          </span>
-                          {st.excusedLeaveCount > 0 && (
-                            <span className="block text-[11px] text-[#A61E4D]">
-                              {st.excusedLeaveCount} nghỉ phép
+                          <button
+                            type="button"
+                            onClick={() => setAttendanceHistoryRow(st)}
+                            className="text-left group cursor-pointer"
+                            title="Bấm để đối chiếu chi tiết các ngày đi học"
+                          >
+                            <span className="inline-flex items-center gap-1 text-[#1F4E79] font-bold group-hover:underline">
+                              <History className="w-3.5 h-3.5" />
+                              <span>
+                                {st.attendedCount}/{totalClassSessionsInMonth} buổi
+                              </span>
                             </span>
-                          )}
+                            {st.excusedLeaveCount > 0 && (
+                              <span className="block text-[11px] text-[#A61E4D]">
+                                {st.excusedLeaveCount} nghỉ phép
+                              </span>
+                            )}
+                          </button>
                         </div>
 
                         <div className="flex flex-col items-start gap-1">
@@ -785,6 +799,14 @@ export const TuitionClassDetailPage: React.FC = () => {
                         </div>
 
                         <div className="flex items-center gap-1.5 flex-shrink-0">
+                          <button
+                            type="button"
+                            onClick={() => setAttendanceHistoryRow(st)}
+                            className="w-10 h-10 rounded-[10px] bg-[#FFF6F9] text-[#1F4E79] border border-[#F3D9E3] flex items-center justify-center cursor-pointer"
+                            aria-label={`Xem ngày đi học của ${st.fullName}`}
+                          >
+                            <History className="w-5 h-5" />
+                          </button>
                           {st.record && (
                             <button
                               type="button"
@@ -984,6 +1006,19 @@ export const TuitionClassDetailPage: React.FC = () => {
           onClose={() => setSelectedStudentId(null)}
           onSave={handleSaveStudentTuition}
           onSendEmail={handleSendTuitionEmail}
+        />
+
+        {/* HỘP THOẠI ĐỐI CHIẾU TẤT CẢ CÁC NGÀY ĐI HỌC CỦA HỌC SINH */}
+        <StudentAttendanceHistoryModal
+          open={Boolean(attendanceHistoryRow)}
+          onClose={() => setAttendanceHistoryRow(null)}
+          studentIdOrCode={attendanceHistoryRow?.studentId || null}
+          studentName={attendanceHistoryRow?.fullName}
+          studentCode={attendanceHistoryRow?.studentCode}
+          initialMonth={`${selectedYear}-${String(selectedMonth).padStart(2, '0')}`}
+          initialClassName={classInfo.name}
+          defaultStatusFilter="ALL"
+          onAttendanceChanged={() => fetchClassTuition()}
         />
       </div>
     </TooltipProvider>

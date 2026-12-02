@@ -1,14 +1,9 @@
-import React, { useState, useEffect, useCallback } from 'react';
+import React, { useState, useEffect, useCallback, useRef } from 'react';
 import { NavLink, useNavigate, useLocation } from 'react-router-dom';
 import { ROUTES } from '@/routes/paths';
 import { useAuthStore } from '@/store/useAuthStore';
-import { leaveRequestApi } from '@/features/leave-requests/api/leaveRequestApi';
-import { tuitionApi } from '@/features/tuition/api/tuitionApi';
-import { notificationApi } from '@/features/notifications/api/notificationApi';
-import {
-  homeworkApi,
-  getFileViewUrl,
-} from '@/features/homework/api/homeworkApi';
+import { dashboardApi } from '@/features/dashboard/api/dashboardApi';
+import { getFileViewUrl } from '@/features/homework/api/homeworkApi';
 import logoImage from '@/assets/logo/logo.png';
 import {
   LayoutDashboard,
@@ -46,6 +41,7 @@ const getMobilePageTitle = (pathname: string): string => {
   if (pathname.startsWith(ROUTES.CLASSES)) return 'Lớp học';
   if (pathname.startsWith(ROUTES.SCHEDULE)) return 'Lịch học';
   if (pathname.startsWith(ROUTES.HOMEWORK)) return 'Bài tập';
+  if (pathname.startsWith(ROUTES.MY_ATTENDANCE)) return 'Điểm danh của tôi';
   if (pathname.startsWith(ROUTES.LEAVE_REQUESTS)) return 'Đơn xin nghỉ';
   if (pathname.startsWith(ROUTES.TUITION)) return 'Học phí';
   if (pathname.startsWith(ROUTES.NOTIFICATIONS)) return 'Thông báo';
@@ -72,52 +68,57 @@ export const Sidebar: React.FC = () => {
     location.search.includes('role=student');
   const mobileTitle = getMobilePageTitle(location.pathname);
 
-  // Số lượng thực tế cho huy hiệu trên Sidebar (chỉ hiển thị khi > 0)
+  // Số lượng thực tế cho huy hiệu trên Sidebar (gộp 1 API nhẹ + bộ đệm 20s tránh gọi lặp khi bấm chuyển menu)
   const [adminPendingLeaveCount, setAdminPendingLeaveCount] = useState<number>(0);
   const [studentPendingHomeworkCount, setStudentPendingHomeworkCount] = useState<number>(0);
   const [studentPendingLeaveCount, setStudentPendingLeaveCount] = useState<number>(0);
   const [studentUnpaidTuitionCount, setStudentUnpaidTuitionCount] = useState<number>(0);
   const [studentUnreadNotifCount, setStudentUnreadNotifCount] = useState<number>(0);
+  const lastBadgeFetchAtRef = useRef<number>(0);
 
-  const refreshSidebarBadges = useCallback(async () => {
-    if (!user) return;
-    try {
-      if (isStudentView) {
-        const [hwRes, lvRes, tuiRes, notifRes] = await Promise.all([
-          homeworkApi.getMyHomeworks().catch(() => null),
-          leaveRequestApi.getMyLeaveRequests().catch(() => null),
-          tuitionApi.getMyTuitionSlips().catch(() => null),
-          notificationApi.getMyNotifications().catch(() => null),
-        ]);
-        if (hwRes?.data?.items) {
-          const unsubmitted = hwRes.data.items.filter(
-            (i) => i.status === 'not_submitted'
-          ).length;
-          setStudentPendingHomeworkCount(unsubmitted);
-        } else {
-          setStudentPendingHomeworkCount(0);
-        }
-        setStudentPendingLeaveCount(lvRes?.data?.counts?.pending || 0);
-        setStudentUnpaidTuitionCount(tuiRes?.data?.unpaidCount || 0);
-        setStudentUnreadNotifCount(notifRes?.data?.unreadCount || 0);
-      } else {
-        const res = await leaveRequestApi
-          .getAdminLeaveRequests({ status: 'PENDING', page: 1, limit: 1 })
-          .catch(() => null);
-        setAdminPendingLeaveCount(res?.data?.globalPendingCount || 0);
+  const refreshSidebarBadges = useCallback(
+    async (force = false) => {
+      if (!user) return;
+      const now = Date.now();
+      if (!force && now - lastBadgeFetchAtRef.current < 20000) {
+        return;
       }
-    } catch {
-      // Bỏ qua lỗi phụ trên thanh bên
-    }
-  }, [user, isStudentView]);
+      lastBadgeFetchAtRef.current = now;
 
+      try {
+        const res = await dashboardApi
+          .getSidebarBadges(isStudentView ? 'student' : 'admin')
+          .catch(() => null);
+        if (!res?.data) return;
+
+        if (isStudentView) {
+          setStudentPendingHomeworkCount(res.data.studentPendingHomework || 0);
+          setStudentPendingLeaveCount(res.data.studentPendingLeave || 0);
+          setStudentUnpaidTuitionCount(res.data.studentUnpaidTuition || 0);
+          setStudentUnreadNotifCount(res.data.studentUnreadNotif || 0);
+        } else {
+          setAdminPendingLeaveCount(res.data.adminPendingLeave || 0);
+        }
+      } catch {
+        // Bỏ qua lỗi phụ trên thanh bên
+      }
+    },
+    [user, isStudentView]
+  );
+
+  // Khi đổi chế độ vai trò (admin <-> student) hoặc đăng nhập mới thì tải ngay lập tức
   useEffect(() => {
-    refreshSidebarBadges();
-  }, [refreshSidebarBadges, location.pathname]);
+    refreshSidebarBadges(true);
+  }, [refreshSidebarBadges]);
+
+  // Khi chuyển trang thông thường thì dùng bộ đệm 20s
+  useEffect(() => {
+    refreshSidebarBadges(false);
+  }, [location.pathname, refreshSidebarBadges]);
 
   useEffect(() => {
     const handleRefreshEvent = () => {
-      refreshSidebarBadges();
+      refreshSidebarBadges(true);
     };
     window.addEventListener('sidebar-badges-refresh', handleRefreshEvent);
     return () => {
@@ -250,17 +251,31 @@ export const Sidebar: React.FC = () => {
                 </NavLink>
 
                 {/* Điểm danh của tôi */}
-                <a
-                  href="#my-attendance"
-                  onClick={(e) => {
-                    e.preventDefault();
-                    setIsMobileOpen(false);
-                  }}
-                  className="h-[44px] px-3.5 rounded-[10px] flex items-center gap-3 text-brand-text hover:bg-white/40 text-[14px] font-semibold transition-colors cursor-pointer"
+                <NavLink
+                  to={ROUTES.MY_ATTENDANCE}
+                  onClick={() => setIsMobileOpen(false)}
+                  className={({ isActive }) =>
+                    cn(
+                      'h-[44px] px-3.5 rounded-[10px] flex items-center gap-3 text-[14px] transition-all',
+                      isActive
+                        ? 'bg-white shadow-sm text-[#A61E4D] font-bold'
+                        : 'text-brand-text hover:bg-white/40 font-semibold'
+                    )
+                  }
                 >
-                  <UserCheck className="w-5 h-5 text-brand-subtext flex-shrink-0" strokeWidth={1.75} />
-                  <span>Điểm danh của tôi</span>
-                </a>
+                  {({ isActive }) => (
+                    <>
+                      <UserCheck
+                        className={cn(
+                          'w-5 h-5 flex-shrink-0',
+                          isActive ? 'text-[#A61E4D]' : 'text-brand-subtext'
+                        )}
+                        strokeWidth={1.75}
+                      />
+                      <span>Điểm danh của tôi</span>
+                    </>
+                  )}
+                </NavLink>
 
                 {/* Đơn xin nghỉ */}
                 <NavLink
@@ -751,6 +766,11 @@ export const Sidebar: React.FC = () => {
           badge: studentPendingHomeworkCount > 0 ? studentPendingHomeworkCount : undefined,
         },
         {
+          to: ROUTES.MY_ATTENDANCE,
+          label: 'Điểm danh của tôi',
+          icon: UserCheck,
+        },
+        {
           to: ROUTES.LEAVE_REQUESTS,
           label: 'Đơn xin nghỉ',
           icon: CalendarOff,
@@ -962,17 +982,18 @@ export const Sidebar: React.FC = () => {
                 <span className="truncate">Bài tập</span>
               </NavLink>
 
-              <a
-                href="#my-attendance"
-                onClick={(e) => {
-                  e.preventDefault();
-                  navigate(ROUTES.DASHBOARD);
-                }}
-                className="min-h-[44px] flex flex-col items-center justify-center gap-0.5 rounded-[10px] px-1 text-[11px] font-bold text-brand-subtext"
+              <NavLink
+                to={ROUTES.MY_ATTENDANCE}
+                className={({ isActive }) =>
+                  cn(
+                    'min-h-[44px] flex flex-col items-center justify-center gap-0.5 rounded-[10px] px-1 text-[11px] font-bold transition-colors',
+                    isActive ? 'text-[#A61E4D] bg-[#FFE0EB]/60' : 'text-brand-subtext'
+                  )
+                }
               >
                 <UserCheck className="w-5 h-5" strokeWidth={1.75} />
                 <span className="truncate">Điểm danh</span>
-              </a>
+              </NavLink>
 
               <button
                 type="button"

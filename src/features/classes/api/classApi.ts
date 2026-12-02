@@ -5,6 +5,8 @@ import {
   ClassDetailData,
   ClassPayload,
   AttendanceRecord,
+  MyAttendanceResponseData,
+  SingleStudentAttendanceToggleResult,
 } from '../types/class.types';
 
 export const classApi = {
@@ -76,6 +78,29 @@ export const classApi = {
       date,
       presentStudentIds,
     });
+  },
+
+  // 10. Học sinh xem tổng hợp chuyên cần & lịch sử điểm danh của mình theo tháng / lớp
+  getMyAttendance: async (params?: {
+    month?: string;
+    className?: string;
+  }): Promise<ApiResponse<MyAttendanceResponseData>> => {
+    return apiClient.get('/classes/my-attendance', { params });
+  },
+
+  // 11. Giáo viên đổi nhanh trạng thái Có mặt / Bỏ điểm danh cho 1 học sinh trên 1 ngày cụ thể
+  toggleSingleStudentAttendance: async (
+    classId: string,
+    payload: {
+      studentId: string;
+      date: string;
+      present: boolean;
+    }
+  ): Promise<ApiResponse<SingleStudentAttendanceToggleResult>> => {
+    return apiClient.patch(
+      `/classes/${encodeURIComponent(classId)}/attendance/student`,
+      payload
+    );
   },
 };
 

@@ -182,8 +182,17 @@ export const LeaveRequestsPage: React.FC = () => {
   const [studentPendingCount, setStudentPendingCount] = useState<number>(0);
   const [isLoadingStudent, setIsLoadingStudent] = useState<boolean>(false);
 
-  const [studentClass, setStudentClass] = useState<string>('');
-  const [studentLeaveDate, setStudentLeaveDate] = useState<string>(getTodayYMD());
+  const prefillParams = new URLSearchParams(location.search);
+  const prefillClass = prefillParams.get('className') || '';
+  const prefillDateRaw = prefillParams.get('leaveDate') || '';
+  const prefillDate = /^\d{4}-\d{2}-\d{2}$/.test(prefillDateRaw)
+    ? prefillDateRaw
+    : '';
+
+  const [studentClass, setStudentClass] = useState<string>(prefillClass);
+  const [studentLeaveDate, setStudentLeaveDate] = useState<string>(
+    prefillDate && prefillDate >= getTodayYMD() ? prefillDate : getTodayYMD()
+  );
   const [studentReason, setStudentReason] = useState<string>('');
   const [isSubmittingLeave, setIsSubmittingLeave] = useState<boolean>(false);
   const [cancellingLeaveId, setCancellingLeaveId] = useState<string | null>(null);
@@ -258,16 +267,28 @@ export const LeaveRequestsPage: React.FC = () => {
         setStudentPendingCount(res.data.counts?.pending || 0);
 
         if (stu && stu.classes.length > 0) {
+          const qs = new URLSearchParams(window.location.search);
+          const qsClass = qs.get('className') || '';
+          const qsDate = qs.get('leaveDate') || '';
+          const hasValidPrefillDate =
+            /^\d{4}-\d{2}-\d{2}$/.test(qsDate) && qsDate >= getTodayYMD();
+
           setStudentClass((prev) => {
-            const chosenClass =
-              prev && stu.classes.includes(prev) ? prev : stu.classes[0];
-            const hints = sessionsMap[chosenClass] || [];
-            if (hints.length > 0) {
+            const preferred =
+              qsClass && stu.classes.includes(qsClass)
+                ? qsClass
+                : prev && stu.classes.includes(prev)
+                ? prev
+                : stu.classes[0];
+            const hints = sessionsMap[preferred] || [];
+            if (hasValidPrefillDate) {
+              setStudentLeaveDate(qsDate);
+            } else if (hints.length > 0) {
               setStudentLeaveDate((currDate) =>
                 currDate < getTodayYMD() ? hints[0].date : currDate
               );
             }
-            return chosenClass;
+            return preferred;
           });
         }
       }

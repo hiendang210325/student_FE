@@ -1,31 +1,90 @@
-import React, { Suspense } from 'react';
+import React, { Suspense, lazy } from 'react';
 import { Routes, Route, Navigate } from 'react-router-dom';
+import { Loader2 } from 'lucide-react';
 import { ROUTES } from './paths';
 import { MainLayout } from '@/layouts/MainLayout/MainLayout';
 import { AuthLayout } from '@/layouts/AuthLayout/AuthLayout';
 import { ProtectedRoute } from './ProtectedRoute';
 import { GuestRoute } from './GuestRoute';
-import { Spinner } from '@/components/common/Spinner/Spinner';
 
-// Nhập trực tiếp các trang để tải tức thì và đảm bảo an toàn kiểu dữ liệu (Type Safety)
+// Tải ngay trang Đăng nhập & Tổng quan để phản hồi tức thì ở lần mở đầu tiên
 import { LoginPage } from '@/features/auth/pages/LoginPage';
 import { DashboardPage } from '@/features/dashboard/pages/DashboardPage';
-import { StudentListPage } from '@/features/students/pages/StudentListPage';
-import { StudentDetailPage } from '@/features/students/pages/StudentDetailPage';
-import { ClassListPage } from '@/features/classes/pages/ClassListPage';
-import { ClassDetailPage } from '@/features/classes/pages/ClassDetailPage';
-import { SchedulePage } from '@/features/schedule/pages/SchedulePage';
-import { HomeworkPage } from '@/features/homework/pages/HomeworkPage';
-import { LeaveRequestsPage } from '@/features/leave-requests/pages/LeaveRequestsPage';
-import { TuitionPage } from '@/features/tuition/pages/TuitionPage';
-import { TuitionClassDetailPage } from '@/features/tuition/pages/TuitionClassDetailPage';
-import { NotificationsPage } from '@/features/notifications/pages/NotificationsPage';
-import { AccountListPage } from '@/features/accounts/pages/AccountListPage';
-import { AdminProfilePage } from '@/features/profile/pages/AdminProfilePage';
+
+// Lazy-load các phân hệ theo từng trang để giảm mạnh dung lượng gói JS ban đầu
+const AccountListPage = lazy(() =>
+  import('@/features/accounts/pages/AccountListPage').then((m) => ({
+    default: m.AccountListPage,
+  }))
+);
+const StudentListPage = lazy(() =>
+  import('@/features/students/pages/StudentListPage').then((m) => ({
+    default: m.StudentListPage,
+  }))
+);
+const StudentDetailPage = lazy(() =>
+  import('@/features/students/pages/StudentDetailPage').then((m) => ({
+    default: m.StudentDetailPage,
+  }))
+);
+const ClassListPage = lazy(() =>
+  import('@/features/classes/pages/ClassListPage').then((m) => ({
+    default: m.ClassListPage,
+  }))
+);
+const ClassDetailPage = lazy(() =>
+  import('@/features/classes/pages/ClassDetailPage').then((m) => ({
+    default: m.ClassDetailPage,
+  }))
+);
+const SchedulePage = lazy(() =>
+  import('@/features/schedule/pages/SchedulePage').then((m) => ({
+    default: m.SchedulePage,
+  }))
+);
+const HomeworkPage = lazy(() =>
+  import('@/features/homework/pages/HomeworkPage').then((m) => ({
+    default: m.HomeworkPage,
+  }))
+);
+const MyAttendancePage = lazy(() =>
+  import('@/features/attendance/pages/MyAttendancePage').then((m) => ({
+    default: m.MyAttendancePage,
+  }))
+);
+const LeaveRequestsPage = lazy(() =>
+  import('@/features/leave-requests/pages/LeaveRequestsPage').then((m) => ({
+    default: m.LeaveRequestsPage,
+  }))
+);
+const TuitionPage = lazy(() =>
+  import('@/features/tuition/pages/TuitionPage').then((m) => ({
+    default: m.TuitionPage,
+  }))
+);
+const TuitionClassDetailPage = lazy(() =>
+  import('@/features/tuition/pages/TuitionClassDetailPage').then((m) => ({
+    default: m.TuitionClassDetailPage,
+  }))
+);
+const NotificationsPage = lazy(() =>
+  import('@/features/notifications/pages/NotificationsPage').then((m) => ({
+    default: m.NotificationsPage,
+  }))
+);
+const AdminProfilePage = lazy(() =>
+  import('@/features/profile/pages/AdminProfilePage').then((m) => ({
+    default: m.AdminProfilePage,
+  }))
+);
 
 const PageLoader = () => (
-  <div className="flex h-[50vh] items-center justify-center">
-    <Spinner size="lg" label="Đang tải trang..." />
+  <div className="relative w-full min-h-[45vh] flex flex-col items-center justify-center gap-3 text-[#6B5560]">
+    <div className="fixed top-0 left-0 right-0 h-1 bg-[#FFE0EB] overflow-hidden z-50">
+      <div className="h-full w-1/3 bg-[#D6336C] rounded-full animate-pulse" />
+    </div>
+    <Loader2 className="w-7 h-7 animate-spin text-[#2F6FA8]" />
+    <span className="text-[13px] font-bold">Đang mở trang...</span>
   </div>
 );
 
@@ -33,7 +92,7 @@ export const AppRoutes: React.FC = () => {
   return (
     <Suspense fallback={<PageLoader />}>
       <Routes>
-        {/* Các tuyến đường công khai chỉ dành cho khách (chưa đăng nhập) với AuthLayout */}
+        {/* Tuyến đường công khai cho khách chưa đăng nhập */}
         <Route element={<AuthLayout />}>
           <Route
             path={ROUTES.LOGIN}
@@ -45,7 +104,7 @@ export const AppRoutes: React.FC = () => {
           />
         </Route>
 
-        {/* Các tuyến đường được bảo vệ với MainLayout */}
+        {/* Các tuyến đường yêu cầu đăng nhập bên trong MainLayout */}
         <Route
           element={
             <ProtectedRoute>
@@ -53,44 +112,85 @@ export const AppRoutes: React.FC = () => {
             </ProtectedRoute>
           }
         >
+          {/* Các trang dùng chung theo vai trò (Admin & Học sinh) */}
           <Route path={ROUTES.DASHBOARD} element={<DashboardPage />} />
-          <Route path={ROUTES.ACCOUNTS} element={<AccountListPage />} />
-          <Route path={ROUTES.STUDENTS} element={<StudentListPage />} />
-          <Route path={ROUTES.STUDENT_DETAIL} element={<StudentDetailPage />} />
-          <Route path={ROUTES.CLASSES} element={<ClassListPage />} />
-          <Route path={ROUTES.CLASS_DETAIL} element={<ClassDetailPage />} />
           <Route path={ROUTES.SCHEDULE} element={<SchedulePage />} />
           <Route path={ROUTES.HOMEWORK} element={<HomeworkPage />} />
+          <Route path={ROUTES.MY_ATTENDANCE} element={<MyAttendancePage />} />
           <Route path={ROUTES.LEAVE_REQUESTS} element={<LeaveRequestsPage />} />
           <Route path={ROUTES.TUITION} element={<TuitionPage />} />
-          <Route path={ROUTES.TUITION_CLASS_DETAIL} element={<TuitionClassDetailPage />} />
           <Route path={ROUTES.NOTIFICATIONS} element={<NotificationsPage />} />
-          <Route path={ROUTES.PROFILE} element={<AdminProfilePage />} />
-          <Route path="/reports" element={<Navigate to={ROUTES.PROFILE} replace />} />
+
+          {/* Các trang quản trị chỉ dành riêng cho Giáo viên (Admin) */}
           <Route
-            path={ROUTES.GRADES}
+            path={ROUTES.ACCOUNTS}
             element={
-              <div className="p-8 bg-white rounded-xl border border-slate-200 text-center">
-                <h2 className="text-base font-bold text-slate-800">Mô-đun Quản lý Điểm & Học lực</h2>
-                <p className="text-xs text-slate-500 mt-1">Đang sẵn sàng để tích hợp API điểm thi.</p>
-              </div>
+              <ProtectedRoute allowedRoles={['admin']}>
+                <AccountListPage />
+              </ProtectedRoute>
             }
           />
           <Route
-            path={ROUTES.SETTINGS}
+            path={ROUTES.STUDENTS}
             element={
-              <div className="p-8 bg-white rounded-xl border border-slate-200 text-center">
-                <h2 className="text-base font-bold text-slate-800">Cài đặt hệ thống đào tạo</h2>
-                <p className="text-xs text-slate-500 mt-1">Cấu hình tham số niên khóa, tiêu chuẩn xếp loại.</p>
-              </div>
+              <ProtectedRoute allowedRoles={['admin']}>
+                <StudentListPage />
+              </ProtectedRoute>
+            }
+          />
+          <Route
+            path={ROUTES.STUDENT_DETAIL}
+            element={
+              <ProtectedRoute allowedRoles={['admin']}>
+                <StudentDetailPage />
+              </ProtectedRoute>
+            }
+          />
+          <Route
+            path={ROUTES.CLASSES}
+            element={
+              <ProtectedRoute allowedRoles={['admin']}>
+                <ClassListPage />
+              </ProtectedRoute>
+            }
+          />
+          <Route
+            path={ROUTES.CLASS_DETAIL}
+            element={
+              <ProtectedRoute allowedRoles={['admin']}>
+                <ClassDetailPage />
+              </ProtectedRoute>
+            }
+          />
+          <Route
+            path={ROUTES.TUITION_CLASS_DETAIL}
+            element={
+              <ProtectedRoute allowedRoles={['admin']}>
+                <TuitionClassDetailPage />
+              </ProtectedRoute>
+            }
+          />
+          <Route
+            path={ROUTES.PROFILE}
+            element={
+              <ProtectedRoute allowedRoles={['admin']}>
+                <AdminProfilePage />
+              </ProtectedRoute>
+            }
+          />
+          <Route
+            path="/reports"
+            element={
+              <ProtectedRoute allowedRoles={['admin']}>
+                <Navigate to={ROUTES.PROFILE} replace />
+              </ProtectedRoute>
             }
           />
         </Route>
 
-        {/* Tuyến đường dự phòng khi không tìm thấy trang 404 */}
+        {/* Dự phòng 404 */}
         <Route path="*" element={<Navigate to={ROUTES.DASHBOARD} replace />} />
       </Routes>
     </Suspense>
   );
 };
-

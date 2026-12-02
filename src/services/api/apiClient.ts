@@ -96,14 +96,20 @@ apiClient.interceptors.response.use(
       isRefreshing = true;
 
       try {
-        // Gửi yêu cầu làm mới phiên tới Backend
+        // Gửi yêu cầu làm mới phiên tới Backend (đính kèm cả CSRF Token nếu có)
+        const csrfToken = getCookie('csrf_token');
+        const refreshHeaders: Record<string, string> = {};
+        if (csrfToken) {
+          refreshHeaders['x-csrf-token'] = csrfToken;
+        }
+
         const refreshResponse = await axios.post<{
           success: boolean;
           data?: { tokens?: { accessToken?: string; refreshToken?: string } };
         }>(
           `${ENV.API_BASE_URL}/auth/refresh-token`,
           { refreshToken: storedRefreshToken || undefined },
-          { withCredentials: true }
+          { withCredentials: true, headers: refreshHeaders }
         );
 
         const newAccessToken = refreshResponse.data?.data?.tokens?.accessToken;

@@ -53,3 +53,80 @@ export interface AttendanceRecord {
   presentStudentIds: string[];
   approvedLeaves?: ApprovedLeaveAttendanceInfo[];
 }
+
+export type StudentSessionAttendanceStatus =
+  | 'PRESENT'
+  | 'EXCUSED'
+  | 'ABSENT'
+  | 'UNMARKED'
+  | 'UPCOMING'
+  | 'CANCELLED';
+
+export interface StudentAttendanceSessionItem {
+  id: string;
+  classId: string;
+  className: string;
+  roomNumber: string;
+  teacherName: string;
+  date: string; // YYYY-MM-DD
+  weekdayCode: 'T2' | 'T3' | 'T4' | 'T5' | 'T6' | 'T7' | 'CN';
+  weekdayLabel: string;
+  timeRange: string;
+  status: StudentSessionAttendanceStatus;
+  countedInRate: boolean;
+  leaveStatus?: 'PENDING' | 'APPROVED' | 'REJECTED' | null;
+  leaveReason?: string;
+  teacherNote?: string;
+}
+
+export interface StudentAttendanceStats {
+  attendanceRate: number | null;
+  recordedCount: number;
+  presentCount: number;
+  excusedCount: number;
+  excusedRecordedCount: number;
+  absentCount: number;
+  unmarkedCount: number;
+  upcomingCount: number;
+  cancelledCount: number;
+}
+
+export interface StudentAttendanceMonthSummary {
+  month: string; // YYYY-MM
+  presentCount: number;
+  excusedCount: number;
+  absentCount: number;
+  recordedCount: number;
+  totalSessions: number;
+}
+
+export interface MyAttendanceResponseData {
+  student: {
+    id: string;
+    studentCode: string;
+    fullName: string;
+    classes: string[];
+  } | null;
+  month: string; // 'all' hoặc YYYY-MM
+  selectedClass: string;
+  classes: Array<{
+    id: string;
+    name: string;
+    roomNumber: string;
+    homeroomTeacher: string;
+    schedule: string;
+  }>;
+  stats: StudentAttendanceStats;
+  monthSummaries?: StudentAttendanceMonthSummary[];
+  sessions: StudentAttendanceSessionItem[];
+}
+
+export interface SingleStudentAttendanceToggleResult {
+  classId: string;
+  className: string;
+  studentId: string;
+  studentName: string;
+  date: string;
+  present: boolean;
+  presentCount: number;
+}
