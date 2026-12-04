@@ -41,6 +41,7 @@ export interface HomeworkAdminItem {
 export interface AdminHomeworkListResponse {
   items: HomeworkAdminItem[];
   totalAllHomeworks: number;
+  homeworkCountsByClass?: Record<string, number>;
   pagination: {
     total: number;
     page: number;

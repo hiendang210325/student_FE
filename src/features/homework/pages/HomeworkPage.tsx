@@ -171,6 +171,7 @@ export const HomeworkPage: React.FC = () => {
   const [selectedClassFilter, setSelectedClassFilter] = useState<string>('all');
   const [adminHomeworks, setAdminHomeworks] = useState<HomeworkAdminItem[]>([]);
   const [totalAllHomeworks, setTotalAllHomeworks] = useState<number>(0);
+  const [homeworkCountsByClass, setHomeworkCountsByClass] = useState<Map<string, number> | null>(null);
   const [adminPage, setAdminPage] = useState<number>(1);
   const [adminPagination, setAdminPagination] = useState({
     total: 0,
@@ -261,6 +262,11 @@ export const HomeworkPage: React.FC = () => {
         if (res.data) {
           setAdminHomeworks(res.data.items || []);
           setTotalAllHomeworks(res.data.totalAllHomeworks || 0);
+          setHomeworkCountsByClass(
+            res.data.homeworkCountsByClass
+              ? new Map(Object.entries(res.data.homeworkCountsByClass))
+              : null
+          );
           setAdminPagination(res.data.pagination);
           if (res.data.pagination.page !== pageToLoad) {
             setAdminPage(res.data.pagination.page);
@@ -1433,7 +1439,8 @@ export const HomeworkPage: React.FC = () => {
                       : 'bg-white border border-[#F3D9E3] text-[#3B2A35] hover:bg-[#E9F3FF]'
                   }`}
                 >
-                  {cls.name} ({cls.totalStudents ?? 0})
+                  {cls.name}
+                  {homeworkCountsByClass && ` (${homeworkCountsByClass.get(cls.name.trim()) ?? 0})`}
                 </button>
               );
             })}
