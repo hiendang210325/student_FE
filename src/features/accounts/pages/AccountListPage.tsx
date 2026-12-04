@@ -451,13 +451,13 @@ export const AccountListPage: React.FC = () => {
   };
 
   return (
-    <div className="w-full min-h-[1072px] bg-[#FFF6F9] font-nunito text-[#3B2A35] antialiased p-8 box-border selection:bg-[#FFE0EB] selection:text-[#A61E4D]">
+    <div className="w-full min-w-0 min-h-[100dvh] bg-[#FFF6F9] font-nunito text-[#3B2A35] antialiased py-3 sm:p-4 lg:p-8 box-border selection:bg-[#FFE0EB] selection:text-[#A61E4D]">
       {/* Vùng chứa nội dung chuẩn 1136px */}
       <div className="w-[1136px] max-w-full mx-auto space-y-6">
         {/* ==========================================
             ROW 1: HEADER (88px)
             ========================================== */}
-        <header className="h-[88px] flex items-center justify-between relative">
+        <header className="min-h-[88px] flex flex-wrap items-center justify-between gap-3 relative">
           {/* Nhãn tiêu đề và phụ đề */}
           <div className="space-y-1">
             <h1 className="font-playfair text-[28px] font-bold text-[#3B2A35] tracking-tight leading-tight">
@@ -516,7 +516,7 @@ export const AccountListPage: React.FC = () => {
           </div>
 
           {/* Các nút hành động góc phải */}
-          <div className="flex items-center gap-3 flex-shrink-0">
+          <div className="flex flex-wrap items-center gap-2 sm:gap-3">
             {/* Nút outline "Làm mới" */}
             <button
               type="button"
@@ -545,83 +545,83 @@ export const AccountListPage: React.FC = () => {
             ========================================== */}
         <section
           aria-label="Thống kê tài khoản"
-          className="grid grid-cols-4 gap-6 h-[96px]"
+          className="grid grid-cols-2 gap-2 sm:gap-4 xl:grid-cols-4 xl:gap-6"
         >
           {/* Ô 1: Tổng tài khoản */}
-          <div className="h-[96px] bg-white rounded-[16px] border border-[#F3D9E3] p-4 flex items-center gap-3.5 box-border shadow-[0_2px_8px_rgba(214,51,108,0.03)]">
+          <div className="min-h-[96px] bg-white rounded-[16px] border border-[#F3D9E3] p-2.5 sm:p-4 flex flex-col items-start gap-2 sm:flex-row sm:items-center sm:gap-3 box-border shadow-[0_2px_8px_rgba(214,51,108,0.03)]">
             <div className="w-10 h-10 rounded-xl bg-[#DCEBFA] flex items-center justify-center flex-shrink-0">
               <Users className="w-5 h-5 text-[#1F4E79]" strokeWidth={1.75} />
             </div>
             <div className="flex flex-col justify-center min-w-0">
-              <div className="flex items-baseline gap-2">
+              <div className="flex flex-wrap items-baseline gap-x-2 gap-y-1">
                 <span className="font-playfair text-[32px] font-bold text-[#3B2A35] leading-none">
                   {isLoadingAccounts && accounts.length === 0 ? '—' : stats.total}
                 </span>
-                <span className="font-nunito font-bold text-[14px] text-[#6B5560] leading-tight truncate">
+                <span className="font-nunito font-bold text-[14px] text-[#6B5560] leading-tight">
                   Tổng tài khoản
                 </span>
               </div>
-              <span className="font-nunito text-[12px] text-[#6B5560] mt-1 truncate">
+              <span className="font-nunito text-[12px] text-[#6B5560] mt-1">
                 Đã đồng bộ cơ sở dữ liệu
               </span>
             </div>
           </div>
 
           {/* Ô 2: Đang hoạt động */}
-          <div className="h-[96px] bg-white rounded-[16px] border border-[#F3D9E3] p-4 flex items-center gap-3.5 box-border shadow-[0_2px_8px_rgba(214,51,108,0.03)]">
+          <div className="min-h-[96px] bg-white rounded-[16px] border border-[#F3D9E3] p-2.5 sm:p-4 flex flex-col items-start gap-2 sm:flex-row sm:items-center sm:gap-3 box-border shadow-[0_2px_8px_rgba(214,51,108,0.03)]">
             <div className="w-10 h-10 rounded-xl bg-[#FFE0EB] flex items-center justify-center flex-shrink-0">
               <Check className="w-5 h-5 text-[#A61E4D]" strokeWidth={2} />
             </div>
             <div className="flex flex-col justify-center min-w-0">
-              <div className="flex items-baseline gap-2">
+              <div className="flex flex-wrap items-baseline gap-x-2 gap-y-1">
                 <span className="font-playfair text-[32px] font-bold text-[#3B2A35] leading-none">
                   {isLoadingAccounts && accounts.length === 0 ? '—' : stats.active}
                 </span>
-                <span className="font-nunito font-bold text-[14px] text-[#6B5560] leading-tight truncate">
+                <span className="font-nunito font-bold text-[14px] text-[#6B5560] leading-tight">
                   Đang hoạt động
                 </span>
               </div>
-              <span className="font-nunito text-[12px] text-[#6B5560] mt-1 truncate">
+              <span className="font-nunito text-[12px] text-[#6B5560] mt-1">
                 Sẵn sàng đăng nhập vào lớp
               </span>
             </div>
           </div>
 
           {/* Ô 3: Đang tạm khóa */}
-          <div className="h-[96px] bg-white rounded-[16px] border border-[#F3D9E3] p-4 flex items-center gap-3.5 box-border shadow-[0_2px_8px_rgba(214,51,108,0.03)]">
+          <div className="min-h-[96px] bg-white rounded-[16px] border border-[#F3D9E3] p-2.5 sm:p-4 flex flex-col items-start gap-2 sm:flex-row sm:items-center sm:gap-3 box-border shadow-[0_2px_8px_rgba(214,51,108,0.03)]">
             <div className="w-10 h-10 rounded-xl bg-[#DCEBFA] flex items-center justify-center flex-shrink-0">
               <Lock className="w-5 h-5 text-[#1F4E79]" strokeWidth={1.75} />
             </div>
             <div className="flex flex-col justify-center min-w-0">
-              <div className="flex items-baseline gap-2">
+              <div className="flex flex-wrap items-baseline gap-x-2 gap-y-1">
                 <span className="font-playfair text-[32px] font-bold text-[#3B2A35] leading-none">
                   {isLoadingAccounts && accounts.length === 0 ? '—' : stats.locked}
                 </span>
-                <span className="font-nunito font-bold text-[14px] text-[#6B5560] leading-tight truncate">
+                <span className="font-nunito font-bold text-[14px] text-[#6B5560] leading-tight">
                   Đang tạm khóa
                 </span>
               </div>
-              <span className="font-nunito text-[12px] text-[#6B5560] mt-1 truncate">
+              <span className="font-nunito text-[12px] text-[#6B5560] mt-1">
                 Khóa thủ công hoặc nhập sai
               </span>
             </div>
           </div>
 
           {/* Ô 4: Chưa kích hoạt */}
-          <div className="h-[96px] bg-white rounded-[16px] border border-[#F3D9E3] p-4 flex items-center gap-3.5 box-border shadow-[0_2px_8px_rgba(214,51,108,0.03)]">
+          <div className="min-h-[96px] bg-white rounded-[16px] border border-[#F3D9E3] p-2.5 sm:p-4 flex flex-col items-start gap-2 sm:flex-row sm:items-center sm:gap-3 box-border shadow-[0_2px_8px_rgba(214,51,108,0.03)]">
             <div className="w-10 h-10 rounded-xl bg-[#FFE0EB] flex items-center justify-center flex-shrink-0">
               <Mail className="w-5 h-5 text-[#A61E4D]" strokeWidth={1.75} />
             </div>
             <div className="flex flex-col justify-center min-w-0">
-              <div className="flex items-baseline gap-2">
+              <div className="flex flex-wrap items-baseline gap-x-2 gap-y-1">
                 <span className="font-playfair text-[32px] font-bold text-[#3B2A35] leading-none">
                   {isLoadingAccounts && accounts.length === 0 ? '—' : stats.unverified}
                 </span>
-                <span className="font-nunito font-bold text-[14px] text-[#6B5560] leading-tight truncate">
+                <span className="font-nunito font-bold text-[14px] text-[#6B5560] leading-tight">
                   Chưa kích hoạt
                 </span>
               </div>
-              <span className="font-nunito text-[12px] text-[#6B5560] mt-1 truncate">
+              <span className="font-nunito text-[12px] text-[#6B5560] mt-1">
                 Chưa xác nhận hòm thư
               </span>
             </div>
@@ -636,7 +636,7 @@ export const AccountListPage: React.FC = () => {
           className="bg-white rounded-[16px] border border-[#F3D9E3] shadow-[0_4px_16px_rgba(214,51,108,0.04)] flex flex-col"
         >
           {/* 1. THANH TAB ĐẦU CARD (56px) */}
-          <div className="h-[56px] px-6 border-b border-[#F3D9E3] rounded-t-[16px] flex items-center justify-between box-border">
+          <div className="min-h-[56px] px-3 py-2 sm:px-6 border-b border-[#F3D9E3] rounded-t-[16px] flex flex-wrap items-center justify-between gap-2 box-border">
             <div className="flex items-center gap-2">
               {/* Tab 1: Tài khoản */}
               <button
@@ -681,7 +681,7 @@ export const AccountListPage: React.FC = () => {
             <>
               {/* BANNER THÔNG TIN (56px, background #E9F3FF, radius 12px, info icon, 13px #1F4E79) */}
               <div className="px-6 pt-4 pb-2">
-                <div className="h-[56px] px-4 bg-[#E9F3FF] rounded-[12px] border border-[#DCEBFA] flex items-center gap-3 text-[13px] text-[#1F4E79] font-medium box-border">
+                <div className="min-h-[56px] px-3 py-2 sm:px-4 bg-[#E9F3FF] rounded-[12px] border border-[#DCEBFA] flex items-center gap-3 text-[13px] text-[#1F4E79] font-medium box-border">
                   <Info className="w-5 h-5 text-[#1F4E79] flex-shrink-0" strokeWidth={1.75} />
                   <span>
                     Tài khoản trong thùng rác không đăng nhập được. Khôi phục để dùng lại, hoặc xóa vĩnh viễn để xóa hẳn khỏi dữ liệu (không thể hoàn tác).
@@ -719,7 +719,7 @@ export const AccountListPage: React.FC = () => {
               </div>
 
               {/* TABLE HEADER THÙNG RÁC (#DCEBFA, text #1F4E79): "Học sinh" | "Liên hệ" | "Lớp lúc xóa" | "Ngày xóa" | "Thao tác" */}
-              <div className="h-[48px] bg-[#DCEBFA] px-6 grid grid-cols-12 items-center text-[13px] font-semibold text-[#1F4E79] select-none box-border">
+              <div className="hidden h-[48px] bg-[#DCEBFA] px-6 xl:grid xl:grid-cols-12 items-center text-[13px] font-semibold text-[#1F4E79] select-none box-border">
                 <div className="col-span-3">Học sinh</div>
                 <div className="col-span-3">Liên hệ</div>
                 <div className="col-span-2">Lớp lúc xóa</div>
@@ -756,10 +756,10 @@ export const AccountListPage: React.FC = () => {
                     return (
                       <div
                         key={row.id}
-                        className="h-[60px] px-6 grid grid-cols-12 items-center text-[14px] font-nunito text-[#3B2A35] hover:bg-[#FFF6F9] transition-colors box-border"
+                        className="min-h-[60px] px-3 py-3 sm:px-6 grid grid-cols-2 gap-2 xl:gap-0 xl:grid-cols-12 items-center text-[14px] font-nunito text-[#3B2A35] hover:bg-[#FFF6F9] transition-colors box-border"
                       >
                         {/* Cột 1: Học sinh */}
-                        <div className="col-span-3 flex items-center gap-3 min-w-0 pr-2">
+                        <div className="col-span-2 xl:col-span-3 flex items-center gap-3 min-w-0 pr-2">
                           <div className="w-9 h-9 rounded-xl bg-[#EFE9ED] text-[#6B5560] flex items-center justify-center font-bold text-[13px] flex-shrink-0 select-none shadow-2xs">
                             {initials}
                           </div>
@@ -776,7 +776,7 @@ export const AccountListPage: React.FC = () => {
                         </div>
 
                         {/* Cột 2: Liên hệ */}
-                        <div className="col-span-3 flex flex-col justify-center gap-0.5 min-w-0 pr-2">
+                        <div className="col-span-2 xl:col-span-3 flex flex-col justify-center gap-0.5 min-w-0 pr-2">
                           <div className="flex items-center gap-1.5 min-w-0">
                             <Mail className="w-3.5 h-3.5 text-[#6B5560] flex-shrink-0" strokeWidth={1.75} />
                             <span className="text-[13px] text-[#3B2A35] font-medium truncate">
@@ -792,20 +792,20 @@ export const AccountListPage: React.FC = () => {
                         </div>
 
                         {/* Cột 3: Lớp lúc xóa */}
-                        <div className="col-span-2 flex items-center pr-2">
+                        <div className="min-w-0 xl:col-span-2 flex items-center pr-2">
                           <span className="inline-block bg-[#FFE0EB] text-[#A61E4D] font-bold text-[12px] px-2.5 py-1 rounded-md">
                             {row.className}
                           </span>
                         </div>
 
                         {/* Cột 4: Ngày xóa */}
-                        <div className="col-span-2 flex items-center gap-1.5 text-[13px] text-[#6B5560]">
+                        <div className="min-w-0 xl:col-span-2 flex items-center gap-1.5 text-[13px] text-[#6B5560]">
                           <Calendar className="w-3.5 h-3.5 text-[#6B5560] flex-shrink-0" strokeWidth={1.75} />
                           <span>{row.deletedDate}</span>
                         </div>
 
                         {/* Cột 5: Thao tác */}
-                        <div className="col-span-2 flex items-center justify-end gap-2">
+                        <div className="col-span-2 flex flex-wrap items-center justify-end gap-2">
                           {/* Nút 1: Khôi phục */}
                           <button
                             type="button"
@@ -839,14 +839,14 @@ export const AccountListPage: React.FC = () => {
               </div>
 
               {/* FOOTER THÙNG RÁC */}
-              <footer className="h-[56px] px-6 border-t border-[#F3D9E3] bg-white rounded-b-[16px] flex items-center justify-between box-border">
+              <footer className="min-h-[56px] px-3 py-2 sm:px-6 border-t border-[#F3D9E3] bg-white rounded-b-[16px] flex flex-wrap items-center justify-between gap-2 box-border">
                 {/* Góc trái: Bộ đếm số lượng */}
                 <div className="text-[13px] font-nunito font-semibold text-[#6B5560]">
                   Hiển thị {totalTrash === 0 ? 0 : (trashPage - 1) * trashPageSize + 1}–{Math.min(trashPage * trashPageSize, totalTrash)} trên {totalTrash} tài khoản
                 </div>
 
                 {/* Góc phải: Bộ chọn số dòng + Phân trang */}
-                <div className="flex items-center gap-3">
+                <div className="flex flex-wrap items-center gap-2 sm:gap-3">
                   <select
                     value={trashPageSize}
                     onChange={(e) => {
@@ -860,7 +860,7 @@ export const AccountListPage: React.FC = () => {
                     <option value="20">20 / trang</option>
                   </select>
 
-                  <nav aria-label="Phân trang thùng rác" className="flex items-center gap-1.5">
+                  <nav aria-label="Phân trang thùng rác" className="flex flex-wrap items-center gap-1.5">
                     <button
                       type="button"
                       disabled={trashPage <= 1}
@@ -906,8 +906,8 @@ export const AccountListPage: React.FC = () => {
                ======================================================== */
             <>
               {/* THANH CÔNG CỤ TÌM KIẾM & BỘ LỌC (72px) */}
-              <div className="h-[72px] px-6 border-b border-[#F3D9E3] flex items-center gap-4 box-border">
-                <div className="relative flex-1">
+              <div className="px-3 py-3 sm:px-6 border-b border-[#F3D9E3] grid grid-cols-2 gap-2 lg:grid-cols-[minmax(0,1fr)_minmax(0,200px)_minmax(0,180px)] box-border">
+                <div className="relative col-span-2 min-w-0 lg:col-span-1">
                   <input
                     type="text"
                     placeholder="Tìm theo tên, mã học sinh (VD: HS0001) hoặc email…"
@@ -921,7 +921,7 @@ export const AccountListPage: React.FC = () => {
                   />
                 </div>
 
-                <div className="w-[200px] flex-shrink-0">
+                <div className="min-w-0">
                   <select
                     value={selectedClass}
                     onChange={(e) => handleClassChange(e.target.value)}
@@ -939,7 +939,7 @@ export const AccountListPage: React.FC = () => {
                   </select>
                 </div>
 
-                <div className="w-[180px] flex-shrink-0">
+                <div className="min-w-0">
                   <select
                     value={selectedStatus}
                     onChange={(e) => handleStatusChange(e.target.value)}
@@ -966,7 +966,7 @@ export const AccountListPage: React.FC = () => {
               )}
 
               {/* TIÊU ĐỀ BẢNG TÀI KHOẢN (48px) */}
-              <div className="h-[48px] bg-[#DCEBFA] px-6 grid grid-cols-[280px_260px_110px_130px_140px_168px] items-center text-[13px] font-semibold text-[#1F4E79] select-none box-border">
+              <div className="hidden h-[48px] bg-[#DCEBFA] px-6 xl:grid xl:grid-cols-[minmax(0,1.4fr)_minmax(0,1.3fr)_minmax(0,.8fr)_minmax(0,.95fr)_minmax(0,1fr)_152px] items-center text-[13px] font-semibold text-[#1F4E79] select-none box-border">
                 <div>Học sinh</div>
                 <div>Liên hệ</div>
                 <div>Lớp</div>
@@ -1005,10 +1005,10 @@ export const AccountListPage: React.FC = () => {
                     return (
                       <div
                         key={row.id}
-                        className="h-[60px] px-6 grid grid-cols-[280px_260px_110px_130px_140px_168px] items-center text-[14px] font-nunito text-[#3B2A35] hover:bg-[#FFF6F9] transition-colors box-border"
+                        className="min-h-[60px] px-3 py-3 sm:px-6 grid grid-cols-2 gap-2 xl:gap-0 xl:grid-cols-[minmax(0,1.4fr)_minmax(0,1.3fr)_minmax(0,.8fr)_minmax(0,.95fr)_minmax(0,1fr)_152px] items-center text-[14px] font-nunito text-[#3B2A35] hover:bg-[#FFF6F9] transition-colors box-border"
                       >
                         {/* Cột 1: Học sinh */}
-                        <div className="flex items-center gap-3 min-w-0 pr-2">
+                        <div className="col-span-2 flex items-center gap-3 min-w-0 pr-2 xl:col-span-1">
                           <button
                             type="button"
                             onClick={() => handleViewAccountDetail(row)}
@@ -1041,7 +1041,7 @@ export const AccountListPage: React.FC = () => {
                         </div>
 
                         {/* Cột 2: Liên hệ */}
-                        <div className="flex flex-col justify-center gap-0.5 min-w-0 pr-2">
+                        <div className="col-span-2 flex flex-col justify-center gap-0.5 min-w-0 pr-2 xl:col-span-1">
                           <div className="flex items-center gap-1.5 min-w-0">
                             <Mail className="w-3.5 h-3.5 text-[#6B5560] flex-shrink-0" strokeWidth={1.75} />
                             <span className="text-[13px] text-[#3B2A35] font-medium truncate">
@@ -1092,13 +1092,13 @@ export const AccountListPage: React.FC = () => {
                         </div>
 
                         {/* Cột 5: Đăng nhập cuối */}
-                        <div className="flex items-center gap-1.5 text-[13px] text-[#6B5560] whitespace-nowrap">
+                        <div className="min-w-0 flex items-center gap-1.5 text-[13px] text-[#6B5560]">
                           <Clock className="w-3.5 h-3.5 text-[#6B5560] flex-shrink-0" strokeWidth={1.75} />
                           <span className="font-medium text-[#6B5560]">{row.lastLogin}</span>
                         </div>
 
                         {/* Cột 6: Thao tác */}
-                        <div className="flex items-center justify-end gap-1 relative">
+                        <div className="col-span-2 flex flex-wrap items-center justify-end gap-1 relative xl:col-span-1">
                           <button
                             type="button"
                             title="Xem chi tiết hồ sơ"
@@ -1169,12 +1169,12 @@ export const AccountListPage: React.FC = () => {
               </div>
 
               {/* FOOTER TÀI KHOẢN (56px) */}
-              <footer className="h-[56px] px-6 border-t border-[#F3D9E3] bg-white rounded-b-[16px] flex items-center justify-between box-border">
+              <footer className="min-h-[56px] px-3 py-2 sm:px-6 border-t border-[#F3D9E3] bg-white rounded-b-[16px] flex flex-wrap items-center justify-between gap-2 box-border">
                 <div className="text-[13px] font-nunito font-semibold text-[#6B5560]">
                   Hiển thị {totalAccounts === 0 ? 0 : (currentPage - 1) * pageSize + 1}–{Math.min(currentPage * pageSize, totalAccounts)} trên {totalAccounts} tài khoản
                 </div>
 
-                <div className="flex items-center gap-3">
+                <div className="flex flex-wrap items-center gap-2 sm:gap-3">
                   <select
                     value={pageSize}
                     onChange={(e) => {
@@ -1189,7 +1189,7 @@ export const AccountListPage: React.FC = () => {
                     <option value="50">50 / trang</option>
                   </select>
 
-                  <nav aria-label="Phân trang tài khoản" className="flex items-center gap-1.5">
+                  <nav aria-label="Phân trang tài khoản" className="flex flex-wrap items-center gap-1.5">
                     <button
                       type="button"
                       disabled={currentPage <= 1}
